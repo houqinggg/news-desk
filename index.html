@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="新闻创作台">
+<meta name="description" content="今日头条新闻热点博主专属创作工作台">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<title>新闻热点创作台 · 头条博主助手</title>
+</head>
+<body>
+
+<!-- SVG 渐变定义 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#7b6cff"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- 左侧导航 -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-logo">📰</div>
+      <div class="brand-name">新闻台</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-page="plan">
+        <div class="ic">📋</div><div>每日计划</div>
+      </div>
+      <div class="nav-item" data-page="inspiration">
+        <div class="ic">💡</div><div>选题灵感</div>
+      </div>
+      <div class="nav-item" data-page="hot">
+        <div class="ic">🔥</div><div>爆款二创</div>
+      </div>
+      <div class="nav-item" data-page="review">
+        <div class="ic">📊</div><div>内容复盘</div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main">
+    <!-- 顶栏 -->
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1 id="pageTitle">每日计划</h1>
+          <div class="sub" id="pageSub">追踪热点 · 把握时效 📰</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="topRefresh" style="display:none">🔄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 页面1：每日计划 ===== -->
+    <section class="page active" data-page="plan">
+      <div class="date-bar">
+        <span id="todayDate"></span>
+        <span class="pill" id="weekday"></span>
+      </div>
+
+      <!-- 安装提示 -->
+      <div class="install-banner" id="installBanner">
+        <div class="ic">📲</div>
+        <div class="t">添加到手机桌面，像App一样使用，每天自动更新热点</div>
+        <button id="installBtn">安装</button>
+      </div>
+
+      <!-- 进度卡片 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="dot"></span>今日完成进度</div>
+          <span class="tag green" id="progressTag">执行中</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="ring">
+            <svg width="88" height="88">
+              <circle class="bg" cx="44" cy="44" r="38" fill="none" stroke-width="7"/>
+              <circle class="fg" id="ringFg" cx="44" cy="44" r="38" fill="none" stroke-width="7" stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+            </svg>
+            <div class="num"><b id="ringNum">0%</b><span>完成度</span></div>
+          </div>
+          <div class="progress-info">
+            <div class="lbl">今日任务打卡</div>
+            <div class="cnt">已完成 <b id="progressDone">0</b> / <span id="progressTotal">0</span></div>
+            <div class="lbl" style="margin-top:8px">完成全部任务，保持新闻敏锐度 📡</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 新增任务 -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:4px"><span class="dot"></span>添加任务</div>
+        <div class="todo-add">
+          <input type="text" id="todoInput" placeholder="输入任务内容，回车添加">
+          <button class="btn" id="todoAddBtn">＋</button>
+        </div>
+        <div id="todoList"></div>
+      </div>
+
+      <div class="foot-tip">数据自动保存到本机 · 每天自动重置预置任务</div>
+    </section>
+
+    <!-- ===== 页面2：选题灵感 ===== -->
+    <section class="page" data-page="inspiration">
+      <div class="collect-bar" id="collectStatus">
+        <div class="ic">✅</div>
+        <div class="info">
+          <b>每日9:00自动采集</b>
+          <span>上次更新：<b id="lastCollectTime">尚未采集</b></span>
+        </div>
+        <button class="btn ghost sm" onclick="Collector.runAll(true)">立即采集</button>
+      </div>
+
+      <div class="platform-filter" id="inspirationFilter">
+        <div class="pf-chip active" data-plat="all">全部</div>
+        <div class="pf-chip" data-plat="toutiao">今日头条</div>
+        <div class="pf-chip" data-plat="douyin">抖音</div>
+        <div class="pf-chip" data-plat="weibo">微博</div>
+        <div class="pf-chip" data-plat="xhs">小红书</div>
+      </div>
+
+      <div id="inspirationList"></div>
+
+      <div class="foot-tip">
+        每日9:00自动采集头条/抖音/微博/小红书新闻热点<br>
+        逐条分析火爆原因，输出原创报道/评论思路
+      </div>
+    </section>
+
+    <!-- ===== 页面3：爆款热点二创 ===== -->
+    <section class="page" data-page="hot">
+      <div class="card" style="background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(123,108,255,.12));border-color:rgba(59,130,246,.3)">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="font-size:22px">🎯</div>
+          <div style="flex:1;font-size:13px;line-height:1.7">
+            <b>新闻热点赛道专属二创</b><br>
+            <span style="color:var(--txt-dim)">每日9:00抓取全网新闻热点，自动筛选适配个人赛道的二创素材，附详细改编方案</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-filter" id="hotFilter">
+        <div class="pf-chip active" data-plat="all">全部</div>
+        <div class="pf-chip" data-plat="toutiao">今日头条</div>
+        <div class="pf-chip" data-plat="douyin">抖音</div>
+        <div class="pf-chip" data-plat="weibo">微博</div>
+        <div class="pf-chip" data-plat="xhs">小红书</div>
+      </div>
+
+      <div id="hotList"></div>
+
+      <div class="foot-tip">
+        每条热点附带详细二创改编方案 · 一键跳转原爆款入口
+      </div>
+    </section>
+
+    <!-- ===== 页面4：内容复盘 ===== -->
+    <section class="page" data-page="review">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="dot"></span>录入作品数据</div>
+          <span class="tag">手动填写</span>
+        </div>
+        <form id="reviewForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label>作品标题</label>
+              <input type="text" id="rTitle" placeholder="如：楼市新政全文解读">
+            </div>
+            <div class="field">
+              <label>发布平台</label>
+              <select id="rPlatform">
+                <option value="toutiao">今日头条</option>
+                <option value="douyin">抖音</option>
+                <option value="xhs">小红书</option>
+                <option value="weibo">微博</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>内容类型</label>
+              <select id="rTrack">
+                <option>时事热点</option>
+                <option>社会新闻</option>
+                <option>民生财经</option>
+                <option>国际新闻</option>
+                <option>科技热点</option>
+                <option>深度评论</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>展现量/播放量</label>
+              <input type="number" id="rPlays" placeholder="如 120000" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label>点击量/点赞数</label>
+              <input type="number" id="rLikes" placeholder="如 8500" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label>评论数</label>
+              <input type="number" id="rComments" placeholder="如 320" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label>转发数</label>
+              <input type="number" id="rShares" placeholder="如 180" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label>完播率/阅读完成率(%)</label>
+              <input type="number" id="rFinish" placeholder="如 35.5" step="0.1" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label>主要流量来源</label>
+              <select id="rTraffic">
+                <option value="推荐">推荐</option>
+                <option value="搜索">搜索</option>
+                <option value="关注">关注</option>
+                <option value="热点">热点</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="field full" style="flex-direction:row;gap:10px;margin-top:4px">
+              <button type="submit" class="btn full">保存并生成诊断</button>
+              <button type="button" class="btn ghost full" id="reviewCancel">清空</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 诊断结果 -->
+        <div id="diagWrap"></div>
+      </div>
+
+      <!-- 历史记录 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="dot"></span>历史复盘 · 永久存档</div>
+          <span class="tag" id="reviewCount">0 条</span>
+        </div>
+        <div id="reviewHistory"></div>
+      </div>
+
+      <div class="foot-tip">
+        所有复盘记录永久保存到本机 · 按新闻爆款逻辑自动诊断优化方向
+      </div>
+    </section>
+
+    <div class="bottom-spacer"></div>
+  </main>
+</div>
+
+<div class="toast"></div>
+
+<script>
+  // 日期显示
+  (function(){
+    const d = new Date();
+    const wk = ["日","一","二","三","四","五","六"][d.getDay()];
+    document.getElementById("todayDate").innerHTML = `📅 <b>${d.getMonth()+1}月${d.getDate()}日</b>`;
+    document.getElementById("weekday").textContent = "周" + wk;
+  })();
+  function updateReviewCount(){
+    const list = JSON.parse(localStorage.getItem("cd_reviews") || "[]");
+    const el = document.getElementById("reviewCount");
+    if(el) el.textContent = list.length + " 条";
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    updateReviewCount();
+    window.addEventListener("storage", updateReviewCount);
+  });
+</script>
+<script src="seed-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
